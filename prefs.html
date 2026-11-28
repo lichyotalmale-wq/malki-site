@@ -60,15 +60,25 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
     var u = new URLSearchParams(params); u.set('f', 'j'); u.set('t', t); u.set('m', m);
     return fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) { return r.json(); });
   }
-  function msg(icon, title, text) {
+  function msg(icon, title, text, undo, label) {
     box.innerHTML = '<div class="msg"><div class="ic">' + icon + '</div><h1>' + title + '</h1>' + (text ? '<p class="sub" style="font-size:17px;color:#5E4840">' + text + '</p>' : '') +
+      (undo ? '<button class="btn" type="button" id="resub" style="margin-top:18px">' + (label || 'התחרטתי – רשמי אותי מחדש') + '</button>' : '') +
       '<p style="margin:18px 0 0"><a class="ghost" style="text-decoration:none;display:inline-block" href="/">חזרה לאתר</a></p></div>';
+    if (undo) document.getElementById('resub').onclick = function () { this.disabled = true; this.textContent = 'רגע…'; resub(undo); };
+  }
+  function resub(lists) {
+    var u = new URLSearchParams({ a: 'r', f: 'j', t: t, m: m });
+    (Array.isArray(lists) ? lists : []).forEach(function (l) { u.append('l', l); });
+    fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) return fail();
+      msg('💛', 'איזה כיף שחזרת!', 'נרשמת מחדש, והמיילים ימשיכו להגיע אלייך כרגיל.');
+    }).catch(fail);
   }
   function fail() { msg('🌿', 'לא הצלחתי לטעון את ההעדפות', 'אפשר להשיב לכל מייל שקיבלת עם המילה "הסרה", ואטפל בזה בעצמי.'); }
   function removeAll() {
     call({ a: 'u', c: '1' }).then(function (j) {
       if (!j.ok) return fail();
-      msg('💛', 'הוסרת מכל הרשימות', 'לא תקבלי ממני יותר מיילים.<br>אם תתחרטי, תמיד אפשר להצטרף מחדש.');
+      msg('💛', 'הוסרת מכל הרשימות', 'לא תקבלי ממני יותר מיילים.<br>התחרטת? לחיצה אחת ואת בפנים שוב.', true);
     }).catch(fail);
   }
   function askAll() {
@@ -78,7 +88,7 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
     document.getElementById('no').onclick = function () { c.innerHTML = ''; };
   }
   function render(j) {
-    if (j.removed) return msg('🌿', 'את כבר לא ברשימה', 'לא יישלחו אלייך יותר מיילים.');
+    if (j.removed) return msg('🌿', 'את כבר לא ברשימה', 'לא יישלחו אלייך יותר מיילים.', true, 'רוצה לחזור? רשמי אותי מחדש');
     var h = '<h1>אילו מיילים תרצי לקבל?</h1><p class="sub">העדפות עבור <b>' + esc(j.email) + '</b></p>' +
       '<p class="join">לא את? קיבלת את המייל מחברה? <a href="/quiz.html">להצטרפות לרשימה שלך</a></p>';
     if (j.lists && j.lists.length) {
@@ -98,9 +108,9 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
       var u = new URLSearchParams(p); u.set('f', 'j'); u.set('t', t); u.set('m', m);
       fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (r) {
         if (!r.ok) return fail();
-        if (r.removedAll) return msg('💛', 'הוסרת מכל הרשימות', 'לא תקבלי ממני יותר מיילים.<br>אם תתחרטי, תמיד אפשר להצטרף מחדש.');
+        if (r.removedAll) return msg('💛', 'הוסרת מכל הרשימות', 'לא תקבלי ממני יותר מיילים.<br>התחרטת? לחיצה אחת ואת בפנים שוב.', true);
         if (!r.removed || !r.removed.length) return msg('💛', 'ההעדפות נשמרו', 'לא השתנה כלום, ותמשיכי לקבל את כל התכנים שבחרת.');
-        msg('💛', 'ההעדפות נשמרו', 'הוסרת מ:<br><b>' + r.removed.map(esc).join('<br>') + '</b><br><br>את שאר התכנים תמשיכי לקבל כרגיל.');
+        msg('💛', 'ההעדפות נשמרו', 'הוסרת מ:<br><b>' + r.removed.map(esc).join('<br>') + '</b><br><br>את שאר התכנים תמשיכי לקבל כרגיל.', r.removedNames || [], 'התחרטתי – החזירי אותי');
       }).catch(fail);
     };
   }
