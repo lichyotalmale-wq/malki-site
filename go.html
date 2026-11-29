@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>מעבירה אותך…</title>
+<link rel="icon" href="/logo.png">
+<style>
+body{margin:0;background:#FAF6F1;color:#3B2925;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+.box{max-width:420px}
+img{width:64px;height:64px;border-radius:50%;border:1px solid #E2C6B7}
+p{font-size:18px;line-height:1.6;color:#5E4840}
+a.btn{display:inline-block;background:#9A5E4A;color:#fff;text-decoration:none;font-weight:bold;padding:12px 26px;border-radius:999px;margin-top:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#B57560;margin:0 3px;animation:b 1s infinite alternate}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes b{from{opacity:.25}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <img src="/logo.png" alt="">
+  <p>מעבירה אותך…</p>
+  <div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+</div>
+<script>
+/* דף מעבר לקישורים מהדיוורים: רושם הקלקה במערכת הדיוור ומעביר ליעד.
+   כל קישור חתום בחתימה סודית שרק מערכת הדיוור יודעת לייצר, כך שהדף לא מעביר לכתובות שלא הגיעו מהמערכת. */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec';
+  // יעדים מוכרים: מעבר מיידי (החתימה נבדקת ברקע לצורך הספירה). כל יעד אחר: קודם בדיקת חתימה
+  var TRUSTED = ['lichyotalmale.co.il', 'wa.me', 'whatsapp.com', 'drive.google.com', 'docs.google.com', 'forms.gle', 'youtube.com', 'youtu.be'];
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u') || '', m = q.get('m') || '', t = q.get('t') || '', s = q.get('s') || '';
+  var box = document.getElementById('box');
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function show(html) { box.innerHTML = '<img src="/logo.png" alt="">' + html; }
+  function bad() { show('<p>הקישור לא תקין.</p><a class="btn" href="/">לאתר</a>'); }
+  function closed() { document.title = 'האתר סגור בשבת ובחג'; show('<div style="font-size:46px;margin:10px 0">🕯️🕯️</div><h1 style="font-size:26px;margin:0 0 10px">האתר סגור בשבת ובחג</h1><p>נשמח לראותך במוצאי שבת / חג 🌸<br>אפשר ללחוץ שוב על הקישור במייל אחרי צאת השבת.</p>'); }
+
+  var dest;
+  try { dest = new URL(u); } catch (e) { return bad(); }
+  if (!/^https?:$/.test(dest.protocol) || !s || !m) return bad();
+  var host = dest.hostname.replace(/^www\./, '').toLowerCase();
+  var trusted = TRUSTED.some(function (d) { return host === d || host.slice(-(d.length + 1)) === '.' + d; });
+  var api = API + '?a=c&u=' + encodeURIComponent(u) + '&m=' + encodeURIComponent(m) + '&t=' + encodeURIComponent(t) + '&s=' + encodeURIComponent(s);
+  function go() { location.replace(dest.href); }
+
+  function proceed() {
+    if (trusted) {
+      try { fetch(api, { mode: 'no-cors', keepalive: true }); } catch (e) {}
+      return setTimeout(go, 60);
+    }
+    var done = false;
+    var timer = setTimeout(function () {
+      if (done) return; done = true;
+      // המערכת לא ענתה בזמן: מציגים לאן הקישור מוביל ונותנים להחליט
+      show('<p>הקישור מוביל אל:<br><b dir="ltr">' + esc(dest.hostname) + '</b></p><a class="btn" rel="noopener noreferrer" href="' + esc(dest.href) + '">להמשיך</a>');
+    }, 9000);
+    fetch(api).then(function (r) { return r.json(); }).then(function (j) {
+      if (done) return; done = true; clearTimeout(timer);
+      j && j.ok ? go() : bad();
+    }).catch(function () { if (!done) { done = true; clearTimeout(timer); show('<p>הקישור מוביל אל:<br><b dir="ltr">' + esc(dest.hostname) + '</b></p><a class="btn" rel="noopener noreferrer" href="' + esc(dest.href) + '">להמשיך</a>'); } });
+  }
+
+  // שבת וחג: כמו בשאר האתר (אותם זמנים, אותו זיכרון בדפדפן)
+  function holyIn(iv) { var now = Date.now(); for (var i = 0; i < iv.length; i++) if (now >= iv[i][0] && now <= iv[i][1]) return true; return false; }
+  function fallbackHoly() {
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    var g = {}; p.forEach(function (x) { g[x.type] = x.value; });
+    var hm = g.hour + ':' + g.minute;
+    return (g.weekday === 'Fri' && hm >= '15:00') || (g.weekday === 'Sat' && hm <= '21:00');
+  }
+  var key = 'holy_iv', c = null;
+  try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+  if (c && Date.now() - c.at < 12 * 3600e3) return holyIn(c.iv) ? closed() : proceed();
+  var now = new Date(), d0 = new Date(now - 3 * 864e5).toISOString().slice(0, 10), d1 = new Date(+now + 14 * 864e5).toISOString().slice(0, 10);
+  var hTimer = setTimeout(function () { hTimer = null; fallbackHoly() ? closed() : proceed(); }, 2500);
+  fetch('https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&c=on&geo=geoname&geonameid=281184&i=on&M=on&b=40&start=' + d0 + '&end=' + d1)
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var iv = [], open = null;
+      (j.items || []).forEach(function (it) {
+        if (it.category === 'candles' && open === null) open = new Date(it.date).getTime();
+        if (it.category === 'havdalah' && open !== null) { iv.push([open - 15 * 60e3, new Date(it.date).getTime() + 15 * 60e3]); open = null; }
+      });
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), iv: iv })); } catch (e) {}
+      if (hTimer) { clearTimeout(hTimer); hTimer = null; holyIn(iv) ? closed() : proceed(); }
+    })
+    .catch(function () { if (hTimer) { clearTimeout(hTimer); hTimer = null; fallbackHoly() ? closed() : proceed(); } });
+})();
+</script>
+</body>
+</html>
