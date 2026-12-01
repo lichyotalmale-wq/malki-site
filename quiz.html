@@ -456,7 +456,7 @@ class Component extends DCLogic {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email)) { g.err = 'נראה שחסר משהו בכתובת המייל, אפשר לבדוק שוב?'; set({}); return; }
         if (!g.consent) { g.err = 'כדי לקבל את התוצאה צריך לסמן את האישור'; set({}); return; }
         g.err = ''; const body = new URLSearchParams({ a: 's', email: g.email, name: g.name, list: 'עשתה אבחון', voice: type, cnt: JSON.stringify(cnt), expr: s.expr.join(','), high: highCount >= 2 ? '1' : '0', consent: g.consent ? '1' : '0', source: 'אבחון באתר', hp: '' });
-        try { fetch('https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec', { method: 'POST', mode: 'no-cors', body }).catch(function () {}); } catch (err) {}
+        try { fetch('https://dl.lichyotalmale.co.il/', { method: 'POST', mode: 'no-cors', body }).catch(function () {}); } catch (err) {}
         try { window.dataLayer && window.dataLayer.push({ event: 'quiz_email', voice: type }); } catch (err) {}
         set({ step: 14, revealed: false }); window.scrollTo(0, 0); setTimeout(() => { this.state.revealed = true; this._save && this._save(this.state); }, 4200); },
       restart: () => set({ step: 0, ans: Array(10).fill(-1), expr: [], int: Array(4).fill(-1), half: false, halfShown: false, copied: false }),
@@ -490,7 +490,7 @@ class Component extends DCLogic {
     if (c) { apply(JSON.parse(c)); return go(); }
   } catch (e) {}
   setTimeout(go, 2500);
-  fetch("https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec?a=qc", { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (m) {
+  fetch("https://dl.lichyotalmale.co.il/?a=qc", { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (m) {
     if (done) return;
     try { sessionStorage.setItem('qc', JSON.stringify(m)); } catch (e) {}
     apply(m); go();
@@ -502,7 +502,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.hasAttri
 var fd=new FormData(f);var b=new URLSearchParams();fd.forEach(function(v,k){b.append(k,v)});b.set('a','contact');b.set('form-name',f.getAttribute('name')||'contact');b.set('page',location.pathname);
 var btn=f.querySelector('[type=submit],button');if(btn){btn.disabled=true;}
 var done=function(){location.href='/thanks.html'};
-try{fetch('https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec',{method:'POST',mode:'no-cors',body:b}).then(done,done);}catch(x){done()}
+try{fetch('https://dl.lichyotalmale.co.il/',{method:'POST',mode:'no-cors',body:b}).then(done,done);}catch(x){done()}
 setTimeout(done,6000);},true);</script>
 </body>
 </html>

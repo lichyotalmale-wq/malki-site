@@ -104,7 +104,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.hasAttri
 var fd=new FormData(f);var b=new URLSearchParams();fd.forEach(function(v,k){b.append(k,v)});b.set('a','contact');b.set('form-name',f.getAttribute('name')||'contact');b.set('page',location.pathname);
 var btn=f.querySelector('[type=submit],button');if(btn){btn.disabled=true;}
 var done=function(){location.href='/thanks.html'};
-try{fetch('https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec',{method:'POST',mode:'no-cors',body:b}).then(done,done);}catch(x){done()}
+try{fetch('https://dl.lichyotalmale.co.il/',{method:'POST',mode:'no-cors',body:b}).then(done,done);}catch(x){done()}
 setTimeout(done,6000);},true);</script>
 </body>
 </html>

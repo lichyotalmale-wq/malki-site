@@ -207,7 +207,7 @@ textarea.dm-field { min-height: 120px; resize: vertical; }
 <script>
 window.dmSignup=function(ev){ev.preventDefault();var f=ev.target;if(f['bot-field'].value)return false;
 var p=new URLSearchParams({a:'s',list:"דאבל מאץ'",email:f.email.value.trim(),name:f.name.value.trim(),source:"דאבל מאץ' – מילאה את הכלי באתר"});
-try{fetch('https://script.google.com/macros/s/AKfycbz3rMYCIxHQuo4hkiiHKEVAuQ_nszwJBhccpDOiPMbiR5OxadIP7Lf-8mfIM1ImYFCKOQ/exec',{method:'POST',mode:'no-cors',body:p});}catch(e){}
+try{fetch('https://dl.lichyotalmale.co.il/',{method:'POST',mode:'no-cors',body:p});}catch(e){}
 document.getElementById('dmRegistration').classList.remove('show');
 var r=document.getElementById('dmResult');r.classList.add('show');r.scrollIntoView({behavior:'smooth',block:'start'});return false;};
 </script>

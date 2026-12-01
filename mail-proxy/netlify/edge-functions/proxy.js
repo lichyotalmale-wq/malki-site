@@ -1,5 +1,5 @@
 /**
- * Netlify Edge Function – mail.lichyotalmale.co.il – כתובת של הדומיין שלך שמעבירה בקשות למערכת הדיוור (Apps Script).
+ * Netlify Edge Function – dl.lichyotalmale.co.il – כתובת של הדומיין שלך שמעבירה בקשות למערכת הדיוור (Apps Script).
  * כך פיקסל הפתיחות, ההסרה בלחיצה אחת והטפסים באתר יוצאים מהדומיין שלך ולא מכתובת של גוגל
  * (חשוב לקוראות עם נטפרי / אתרוג).
  * אין כאן שום סוד: כתובת ה-Web App ציבורית ממילא.
@@ -30,6 +30,11 @@ export default async (request, context) => {
     if (request.method === 'GET' && a === 'o') {
       ctx.waitUntil(fetch(target, { redirect: 'follow' }).catch(() => {}));
       return new Response(GIF, { headers: { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store, max-age=0' } });
+    }
+    // דף ההעדפות: לדף שבאתר (מהדומיין שלך), שמדבר עם המערכת דרך הכתובת הזו
+    if (request.method === 'GET' && a === 'u' && !url.searchParams.get('c') && url.searchParams.get('f') !== 'j') {
+      const q = new URLSearchParams({ t: url.searchParams.get('t') || '', m: url.searchParams.get('m') || '' });
+      return Response.redirect('https://lichyotalmale.co.il/prefs.html?' + q.toString(), 302);
     }
     // דפים מלאים של המערכת (העדפות / הרשמה מחדש / כפתורי סיכום ההסרות): גוגל מציגה אותם רק מהכתובת שלה
     if (request.method === 'GET' && ['u', 'r', 'rx', 'ui'].includes(a) && url.searchParams.get('f') !== 'j') {
