@@ -1,0 +1,9 @@
+# mail.lichyotalmale.co.il – כתובת בדומיין שלך שמעבירה בקשות למערכת הדיוור (Google Apps Script)
+# רץ ב-Netlify (תיקיית הבסיס: mail-proxy). אין כאן שום סוד.
+[build]
+  publish = "public"
+
+[[edge_functions]]
+  path = "/*"
+  function = "proxy"
+  cache = "manual"
