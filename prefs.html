@@ -80,9 +80,19 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
     var reasons = ['יותר מדי מיילים', 'התוכן לא רלוונטי לי', 'לא נרשמתי / לא זוכרת'];
     var d = document.createElement('div'); d.id = 'why'; d.style.cssText = 'margin-top:20px;padding-top:16px;border-top:1px solid #eee';
     d.innerHTML = '<p style="margin:0 0 10px;font-size:16px;color:#5E4840">אם תרצי, אשמח לדעת למה (לא חובה):</p>' +
-      reasons.map(function (r) { return '<button type="button" class="ghost" style="display:block;width:100%;margin:6px 0;font:inherit;font-size:16px;padding:10px;cursor:pointer" data-r="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
+      reasons.map(function (r) { return '<button type="button" class="ghost" style="display:block;width:100%;margin:6px 0;font:inherit;font-size:16px;padding:10px;cursor:pointer" data-r="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') +
+      '<button type="button" class="ghost" id="whyOther" style="display:block;width:100%;margin:6px 0;font:inherit;font-size:16px;padding:10px;cursor:pointer">אחר</button>' +
+      '<div id="whyBox" style="display:none;margin-top:8px"><label for="whyTxt" style="display:block;margin-bottom:6px;font-size:15px;color:#5E4840">אשמח לשמוע במילים שלך:</label>' +
+      '<textarea id="whyTxt" maxlength="300" rows="3" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:1px solid #ccc;border-radius:8px"></textarea>' +
+      '<button type="button" id="whySend" style="margin-top:8px;font:inherit;font-size:16px;padding:10px 20px;cursor:pointer">שליחה</button></div>';
     host.insertBefore(d, host.lastElementChild);
-    Array.prototype.forEach.call(d.querySelectorAll('button'), function (b) {
+    var thanks = function () { d.innerHTML = '<p style="margin:0;font-size:16px;color:#5E4840">תודה ששיתפת 💛</p>'; };
+    d.querySelector('#whyOther').onclick = function () { d.querySelector('#whyBox').style.display = 'block'; d.querySelector('#whyTxt').focus(); };
+    d.querySelector('#whySend').onclick = function () {
+      call({ a: 'why', r: 'אחר', x: d.querySelector('#whyTxt').value.trim().slice(0, 300) }).catch(function () {});
+      thanks();
+    };
+    Array.prototype.forEach.call(d.querySelectorAll('button[data-r]'), function (b) {
       b.onclick = function () {
         call({ a: 'why', r: b.getAttribute('data-r') }).catch(function () {});
         d.innerHTML = '<p style="margin:0;font-size:16px;color:#5E4840">תודה ששיתפת 💛</p>';
