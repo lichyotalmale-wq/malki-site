@@ -455,7 +455,7 @@ class Component extends DCLogic {
       submitGate: e => { e.preventDefault(); const g = this._g;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.email)) { g.err = 'נראה שחסר משהו בכתובת המייל, אפשר לבדוק שוב?'; set({}); return; }
         if (!g.consent) { g.err = 'כדי לקבל את התוצאה צריך לסמן את האישור'; set({}); return; }
-        g.err = ''; const body = new URLSearchParams({ a: 's', email: g.email, name: g.name, list: 'עשתה אבחון', voice: type, cnt: JSON.stringify(cnt), expr: s.expr.join(','), high: highCount >= 2 ? '1' : '0', consent: g.consent ? '1' : '0', source: 'אבחון באתר', hp: '' });
+        g.err = ''; const body = new URLSearchParams({ a: 's', email: g.email, name: g.name, list: 'עשתה אבחון', voice: type, cnt: JSON.stringify(cnt), expr: s.expr.join(','), high: highCount >= 2 ? '1' : '0', consent: g.consent ? '1' : '0', source: (function(){try{var v=new URLSearchParams(location.search).get('src')||sessionStorage.getItem('src');return v?String(v).slice(0,60):'אבחון באתר'}catch(e){return 'אבחון באתר'}})(), hp: '' });
         try { fetch('https://dl.lichyotalmale.co.il/', { method: 'POST', mode: 'no-cors', body }).catch(function () {}); } catch (err) {}
         try { window.dataLayer && window.dataLayer.push({ event: 'quiz_email', voice: type }); } catch (err) {}
         set({ step: 14, revealed: false }); window.scrollTo(0, 0); setTimeout(() => { this.state.revealed = true; this._save && this._save(this.state); }, 4200); },
@@ -504,6 +504,6 @@ var btn=f.querySelector('[type=submit],button');if(btn){btn.disabled=true;}
 var done=function(){location.href='/thanks.html'};
 try{fetch('https://dl.lichyotalmale.co.il/',{method:'POST',mode:'no-cors',body:b}).then(done,done);}catch(x){done()}
 setTimeout(done,6000);},true);</script>
-<script src="/a11y.js?v=1" defer></script>
+<script src="/a11y.js?v=2" defer></script>
 </body>
 </html>

@@ -3,6 +3,8 @@
  * מקלדת: Tab מגיע לכפתור, Enter פותח, Esc סוגר. */
 (function () {
   if (window.__a11yLoaded) return; window.__a11yLoaded = true;
+  // מקור הגעה: קישור מסומן ?src=שם (נשמר לביקור הזה, לשאלון באתר)
+  try { var srcQ = new URLSearchParams(location.search).get('src'); if (srcQ) sessionStorage.setItem('src', srcQ.slice(0, 60)); } catch (e) {}
   var KEY = 'a11y_prefs';
   var opts = [
     { id: 'big',      label: 'הגדלת טקסט',        ic: 'א+' },
