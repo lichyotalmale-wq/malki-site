@@ -129,10 +129,14 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
       document.getElementById('no').onclick = function () { msg('💛', 'נשארת ברשימה', 'המיילים ימשיכו להגיע אלייך כרגיל.'); };
       document.getElementById('yes').onclick = function () {
         this.disabled = true; this.textContent = 'רגע…';
-        call({ a: 'u', c: '3' }).then(function (r) {
-          if (!r.ok) { LASTERR = 'u3 · ' + (r.error || 'ok=false'); return fail(); }
-          if (r.already || !r.removed || !r.removed.length) return msg('🌿', 'כבר הוסרת מהרשימה הזו', '');
-          msg('💛', 'הוסרת מהרשימה ' + names(r.removed), r.removedAll ? 'לא תקבלי ממני יותר מיילים.' : 'מיילים מרשימות אחרות שלי ימשיכו להגיע כרגיל.', r.removedNames, 'התחרטתי – החזירי אותי');
+        // גוגל לא מעבירה את הפרמטר c (חוץ מ-1), ולכן ההסרה מהרשימה של המייל עוברת ב-POST – כמו כפתור ההסרה של ג'ימייל
+        var body = new URLSearchParams({ a: 'u', t: t, m: m });
+        fetch(API, { method: 'POST', body: body, credentials: 'omit' }).then(function (r) {
+          return r.text().then(function (x) { if (!r.ok || !/^\s*OK/.test(x)) { LASTERR = 'post · ' + r.status + ' · ' + x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160); throw new Error(LASTERR); } });
+        }).then(function () {
+          var rem = j.mail.map(function (x) { return x.label; }), remN = j.mail.map(function (x) { return x.name; });
+          var others = (j.lists || []).filter(function (x) { return remN.indexOf(x.name) < 0; });
+          msg('💛', 'הוסרת מהרשימה ' + names(rem), others.length ? 'מיילים מרשימות אחרות שלי ימשיכו להגיע כרגיל.' : 'לא תקבלי ממני יותר מיילים מהרשימה הזו.', remN, 'התחרטתי – החזירי אותי');
           askWhy();
         }).catch(fail);
       };
