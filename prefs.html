@@ -58,7 +58,9 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(params) {
     var u = new URLSearchParams(params); u.set('f', 'j'); u.set('t', t); u.set('m', m);
-    return fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) { return r.json(); });
+    return fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) {
+      return r.text().then(function (x) { try { return JSON.parse(x); } catch (e) { LASTERR = (params.a || '') + (params.c || '') + ' · ' + r.status + ' · ' + x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160); throw e; } });
+    });
   }
   function msg(icon, title, text, undo, label) {
     box.innerHTML = '<div class="msg"><div class="ic">' + icon + '</div><h1>' + title + '</h1>' + (text ? '<p class="sub" style="font-size:17px;color:#5E4840">' + text + '</p>' : '') +
@@ -99,7 +101,9 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
       };
     });
   }
-  function fail() { msg('🌿', 'לא הצלחתי לטעון את ההעדפות', 'אפשר להשיב לכל מייל שקיבלת עם המילה "הסרה", ואטפל בזה בעצמי.'); }
+  var LASTERR = '';
+  function fail(e) { msg('🌿', 'לא הצלחתי לטעון את ההעדפות', 'אפשר להשיב לכל מייל שקיבלת עם המילה "הסרה", ואטפל בזה בעצמי.' +
+    '<br><span style="font-size:12px;color:#999;direction:ltr;display:inline-block">' + esc(LASTERR || (e && e.message) || (e && e.error) || '') + '</span>'); }
   function removeAll() {
     call({ a: 'u', c: '1' }).then(function (j) {
       if (!j.ok) return fail();
@@ -126,7 +130,7 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
       document.getElementById('yes').onclick = function () {
         this.disabled = true; this.textContent = 'רגע…';
         call({ a: 'u', c: '3' }).then(function (r) {
-          if (!r.ok) return fail();
+          if (!r.ok) { LASTERR = 'u3 · ' + (r.error || 'ok=false'); return fail(); }
           if (r.already || !r.removed || !r.removed.length) return msg('🌿', 'כבר הוסרת מהרשימה הזו', '');
           msg('💛', 'הוסרת מהרשימה ' + names(r.removed), r.removedAll ? 'לא תקבלי ממני יותר מיילים.' : 'מיילים מרשימות אחרות שלי ימשיכו להגיע כרגיל.', r.removedNames, 'התחרטתי – החזירי אותי');
           askWhy();
