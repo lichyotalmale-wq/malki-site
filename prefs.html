@@ -114,6 +114,26 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
   }
   function render(j) {
     if (j.removed) return msg('🌿', 'את כבר לא ברשימה', 'לא יישלחו אלייך יותר מיילים.', true, 'רוצה לחזור? רשמי אותי מחדש');
+    // הסרה רק מהרשימה של המייל הזה, עם כפתור אישור
+    if (j.mailAll && j.mailAll.length) {
+      var names = function (a) { return a.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(' ו־'); };
+      if (!j.mail || !j.mail.length) return msg('🌿', 'כבר הוסרת מהרשימה הזו', 'לא יישלחו אלייך יותר מיילים מ' + names(j.mailAll) + '.');
+      box.innerHTML = '<h1>להסיר אותך מהרשימה ' + names(j.mail.map(function (x) { return x.label; })) + '?</h1>' +
+        '<p class="sub">עבור <b>' + esc(j.email) + '</b></p>' +
+        '<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px"><button class="danger" id="yes" type="button">כן, להסיר אותי</button><button class="ghost" id="no" type="button">לא, תודה</button></div>' +
+        '<p class="join" style="margin-top:22px">לא את? קיבלת את המייל מחברה? <a href="/quiz.html">להצטרפות לרשימה שלך</a></p>';
+      document.getElementById('no').onclick = function () { msg('💛', 'נשארת ברשימה', 'המיילים ימשיכו להגיע אלייך כרגיל.'); };
+      document.getElementById('yes').onclick = function () {
+        this.disabled = true; this.textContent = 'רגע…';
+        call({ a: 'u', c: '3' }).then(function (r) {
+          if (!r.ok) return fail();
+          if (r.already || !r.removed || !r.removed.length) return msg('🌿', 'כבר הוסרת מהרשימה הזו', '');
+          msg('💛', 'הוסרת מהרשימה ' + names(r.removed), r.removedAll ? 'לא תקבלי ממני יותר מיילים.' : 'מיילים מרשימות אחרות שלי ימשיכו להגיע כרגיל.', r.removedNames, 'התחרטתי – החזירי אותי');
+          askWhy();
+        }).catch(fail);
+      };
+      return;
+    }
     var h = '<h1>אילו מיילים תרצי לקבל?</h1><p class="sub">העדפות עבור <b>' + esc(j.email) + '</b></p>' +
       '<p class="join">לא את? קיבלת את המייל מחברה? <a href="/quiz.html">להצטרפות לרשימה שלך</a></p>';
     if (j.lists && j.lists.length) {
