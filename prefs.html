@@ -156,7 +156,7 @@ label.l input{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:0
     if (f) f.onsubmit = function (e) {
       e.preventDefault();
       var btn = f.querySelector('.btn'); btn.disabled = true; btn.textContent = 'שומרת…';
-      var p = new URLSearchParams({ a: 'u', c: '2' });
+      var p = new URLSearchParams({ a: 'u', k: '2' });
       Array.prototype.forEach.call(f.querySelectorAll('input:checked'), function (i) { p.append('l', i.value); });
       var u = new URLSearchParams(p); u.set('f', 'j'); u.set('t', t); u.set('m', m);
       fetch(API + '?' + u.toString(), { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (r) {
