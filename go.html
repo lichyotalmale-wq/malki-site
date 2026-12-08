@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>מעבירה אותך…</title>
-<link rel="icon" href="/logo.png">
+<link rel="icon" id="fav" href="/logo.png">
 <style>
 body{margin:0;background:#FAF6F1;color:#3B2925;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
 .box{max-width:420px}
@@ -20,7 +20,7 @@ a.btn{display:inline-block;background:#9A5E4A;color:#fff;text-decoration:none;fo
 </head>
 <body>
 <div class="box" id="box">
-  <img src="/logo.png" alt="">
+  <img id="lg" src="/logo.png" alt="">
   <p>מעבירה אותך…</p>
   <div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
 </div>
@@ -34,8 +34,20 @@ a.btn{display:inline-block;background:#9A5E4A;color:#fff;text-decoration:none;fo
   var q = new URLSearchParams(location.search);
   var u = q.get('u') || '', m = q.get('m') || '', t = q.get('t') || '', s = q.get('s') || '';
   var box = document.getElementById('box');
+  // מיתוג: דיוורים של אמא בדאבל מציגים את הלוגו והצבעים של אמא בדאבל.
+  // b=ima בקישור (לגרסת קוד עתידית), או מזהה דיוור מהרשימה כאן.
+  var IMA_MAILS = ['B005', 'B020', 'B021', 'B022', 'B023'];
+  var LOGO = '/logo.png';
+  if (q.get('b') === 'ima' || IMA_MAILS.indexOf(m) >= 0) {
+    LOGO = '/mail/ima-logo.png';
+    document.getElementById('lg').src = LOGO;
+    document.getElementById('fav').href = LOGO;
+    var st = document.createElement('style');
+    st.textContent = 'body{background:#FFFBF5}img{border-color:#EDE6F7;border-radius:12px}a.btn{background:#2B21F9}.dot{background:#2B21F9}';
+    document.head.appendChild(st);
+  }
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function show(html) { box.innerHTML = '<img src="/logo.png" alt="">' + html; }
+  function show(html) { box.innerHTML = '<img src="' + LOGO + '" alt="">' + html; }
   function bad() { show('<p>הקישור לא תקין.</p><a class="btn" href="/">לאתר</a>'); }
   function closed() { document.title = 'האתר סגור בשבת ובחג'; show('<div style="font-size:46px;margin:10px 0">🕯️🕯️</div><h1 style="font-size:26px;margin:0 0 10px">האתר סגור בשבת ובחג</h1><p>נשמח לראותך במוצאי שבת / חג 🌸<br>אפשר ללחוץ שוב על הקישור במייל אחרי צאת השבת.</p>'); }
 
